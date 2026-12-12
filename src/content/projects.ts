@@ -508,7 +508,13 @@ make down    # stop containers`,
           "Freshness contract: a pure evaluator, not connected to any dataset; the existing per-dataset staleness flags remain authoritative",
           "Observability ledger: evidence recorded by four importers (copper, Bitcoin, oil, fuel); no API or UI reads it",
           "Zambia CPI source foundation: manifest and parsers only; ten source conflicts unresolved and nothing imported",
-          "2010–2013 monthly FX rows: implemented and tested, not yet imported",
+        ],
+      },
+      {
+        title: "Implemented, not yet imported",
+        note: "The code is complete; filling the normal database is a pending manual step.",
+        items: [
+          "BoZ monthly USD/ZMW averages for 2010–2013: the importer, the monthly API and the terminal view support them, but migration 013 and the 48 historical months have not been applied to the normal database (local/internal use)",
         ],
       },
       {
@@ -552,7 +558,7 @@ docker compose up --build`,
       {
         question: "What does DERIVED mean in the terminal?",
         answer:
-          "OIL ZM, COPPER ZM and BTC/ZMW are computed on request from stored inputs, such as a World Bank or IMF monthly average multiplied by stored BoZ USD/ZMW mid rates. They are not official series, pump prices or executable quotes, and nothing derived is stored.",
+          "OIL ZM and COPPER ZM are computed on request from stored data only: a World Bank or IMF monthly average multiplied by the mean of stored daily BoZ USD/ZMW mid averages over the days observed in that month. Live BTC/ZMW multiplies the current Bitstamp ticker by the latest stored BoZ mid, so it needs Bitstamp to be reachable; historical BTC/ZMW multiplies stored daily Bitstamp closes by that day's stored BoZ mids. None of them is an official series, a pump price or an executable quote, and nothing derived is stored.",
       },
       {
         question: "What happens when a source changes or fails?",

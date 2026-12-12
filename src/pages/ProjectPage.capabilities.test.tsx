@@ -43,8 +43,26 @@ describe("implementation status section", () => {
     const foundations = zm.capabilities!.find((g) => g.title === "Backend foundations, no API or UI yet")!;
     expect(foundations.items.find((i) => i.startsWith("Freshness contract"))).toMatch(/not connected/);
     expect(foundations.items.find((i) => i.startsWith("Observability ledger"))).toMatch(/no API or UI/);
+    // 2010–2013 monthly FX: code (API and UI read path) is done; only the database import is pending.
+    const monthly = zm.capabilities!.flatMap((g) => g.items.map((item) => ({ group: g.title, item })))
+      .filter(({ item }) => item.includes("2010–2013"));
+    expect(monthly).toHaveLength(1);
+    expect(monthly[0].group).toBe("Implemented, not yet imported");
+    expect(monthly[0].item).toMatch(/monthly API/);
+    expect(monthly[0].item).toMatch(/migration 013/);
+    expect(foundations.items.some((i) => i.includes("2010–2013"))).toBe(false);
     // Production readiness may only ever be mentioned as a negation.
     const mentions = JSON.stringify(zm).match(/.{0,4}production[- ]ready/gi) ?? [];
     for (const m of mentions) expect(m.toLowerCase()).toMatch(/^not /);
+  });
+
+  it("separates the live BTC/ZMW input from stored-only derivations", () => {
+    const zm = projects.find((p) => p.slug === "zm-terminal")!;
+    const derived = zm.faq!.find((f) => f.question.includes("DERIVED"))!.answer;
+    expect(derived).toMatch(/OIL ZM and COPPER ZM are computed on request from stored data only/);
+    expect(derived).toMatch(/Live BTC\/ZMW multiplies the current Bitstamp ticker by the latest stored BoZ mid/);
+    expect(derived).toMatch(/historical BTC\/ZMW multiplies stored/);
+    // BTC/ZMW must never again be lumped in with the stored-only instruments.
+    expect(derived).not.toMatch(/BTC\/ZMW[^.]*from stored (inputs|data) only|COPPER ZM and BTC\/ZMW are computed/);
   });
 });
