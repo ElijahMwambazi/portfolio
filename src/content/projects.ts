@@ -370,31 +370,31 @@ yarn dev`,
     focus: "Media pipelines, transcription, creative tooling",
     year: "2026",
     notice:
-      "Early milestones only. Transcription currently uses a deterministic fake transcriber; Whisper integration and video rendering are still to come.",
+      "Early milestones only. Transcription uses a deterministic fake transcriber; Whisper inference, subtitle generation and video rendering are still to come. The source is publicly readable but proprietary: it is not open source and is not licensed for redistribution or reuse.",
     features: [
       {
         title: "Durable projects and media",
-        body: "Audio and background images are streamed, hashed, probed with ffprobe, and stored safely.",
+        body: "Audio and background images upload with visible progress, then are streamed, hashed, probed with ffprobe, and stored safely.",
       },
       {
         title: "Background job worker",
         body: "A separate Tokio worker claims PostgreSQL jobs with leases, heartbeats, and progress events.",
       },
       {
-        title: "Word-timed transcripts",
-        body: "Transcription results display with per-word timing, ready for editing.",
+        title: "Model-free transcription path",
+        body: "The worker normalises audio to 16 kHz mono WAV with FFmpeg, runs a versioned fake transcriber, and stores an immutable word-timed revision.",
       },
       {
-        title: "Live upload progress",
-        body: "Drag-and-drop uploads with visible progress in the React workspace.",
+        title: "Waveform timeline editor",
+        body: "A synchronized waveform and transport, accessible word editing, ±50 ms timing nudges, draggable cue bounds, and split and merge.",
+      },
+      {
+        title: "Safe saves",
+        body: "Each save is a new immutable revision guarded by optimistic concurrency; a stale save keeps the working copy and offers a JSON export.",
       },
       {
         title: "Typed API contract",
         body: "An OpenAPI contract generates the frontend client types.",
-      },
-      {
-        title: "Run with one command",
-        body: "Docker Compose brings up the API, worker, database, and web app together.",
       },
     ],
     install: [
@@ -404,7 +404,7 @@ yarn dev`,
         steps: [
           "Build and start everything.",
           "Open http://localhost:3000 and create a project.",
-          "Drop in an audio file and a background image, then choose Transcribe audio.",
+          "Drop in an audio file and a background image, choose Transcribe audio, then review and edit the timed words.",
         ],
         code: `docker compose up --build -d
 make smoke   # optional readiness check
@@ -418,7 +418,7 @@ make down    # stop containers`,
       },
       {
         title: "Current direction",
-        body: "Milestones 0 and 1 are executable: projects, validated uploads, and the job pipeline. Real Whisper transcription, a timestamp editor, and FFmpeg rendering follow.",
+        body: "Milestones 0 to 2 are complete: projects, validated uploads, the durable job pipeline, and a model-free transcription and review path. The Milestone 3 timeline editor is in place. Next are a deterministic ASS subtitle compiler and an FFmpeg render pipeline; real Whisper inference has not been added yet.",
       },
     ],
     links: [
@@ -432,42 +432,100 @@ make down    # stop containers`,
     slug: "zm-terminal",
     title: "ZM Terminal",
     summary:
-      "Zambia-first market intelligence terminal for FX, equities, and macro data.",
+      "A Zambia-first market intelligence platform combining official financial data, historical analytics, commodity benchmarks and source-level data observability through FastAPI, PostgreSQL, React and OpenBB.",
     description:
-      "ZM Terminal is a personal financial terminal for Zambia-specific research alongside global market context, combining a React frontend, a FastAPI application API, PostgreSQL, and the OpenBB platform.",
-    stack: ["React", "TypeScript", "FastAPI", "PostgreSQL", "OpenBB", "Docker"],
+      "ZM Terminal is a personal, locally run research terminal for Zambian markets. It ingests official sources such as the Bank of Zambia, the Energy Regulation Board and the Ministry of Agriculture with exact decimals, provenance and conflict detection, sets them beside global oil, copper and Bitcoin benchmarks, and serves everything through a FastAPI API and a keyboard-driven React terminal.",
+    stack: ["Python", "FastAPI", "PostgreSQL", "React", "TypeScript", "OpenBB", "Docker"],
     githubUrl: "https://github.com/ElijahMwambazi/zm-terminal",
-    status: "Prototype",
+    status: "In progress",
     type: "Market data terminal",
-    focus: "Zambian markets, FX, data engineering",
+    focus: "Zambian markets, data engineering, provenance and observability",
     year: "2026",
-    relatedNotes: ["bank-of-zambia-fx-adapter"],
+    relatedNotes: [
+      "zambia-market-data-pipelines",
+      "financial-data-observability",
+      "testing-postgresql-migrations",
+      "bank-of-zambia-fx-adapter",
+    ],
     notice:
-      "v0.1 scaffold. Only the Bank of Zambia USD/ZMW backend adapter exists; frontend FX views and the LuSE, crypto, and commodity adapters are still pending. It deliberately shows no fabricated prices.",
+      "Personal, locally run project; not production-ready. Most datasets are filled by manual import jobs, and there is no scheduled ingestion, authentication or alerting. No dataset is cleared for public redistribution: Bitcoin, copper, commercial-bank FX, monthly-average and energy data are explicitly local/internal use while rights reviews are pending.",
     features: [
       {
-        title: "Official USD/ZMW rates",
-        body: "A backend adapter reads Bank of Zambia observations and preserves buy, mid, and sell as exact decimal strings with UTC timestamps.",
+        title: "Official Zambian sources",
+        body: "Bank of Zambia USD/ZMW and commercial-bank rates, Treasury bill and bond auctions, ERB fuel prices and build-ups, ERB electricity generation, and Ministry of Agriculture maize and soya prices, each behind its own strict adapter.",
       },
       {
-        title: "Honest data handling",
-        body: "Stale quotes are flagged, and conflicting or malformed upstream rows fail explicitly instead of silently picking older data.",
+        title: "Historical analytics",
+        body: "Stored USD/ZMW history and official monthly averages, fixed-income history, a derived sovereign auction-yield curve with published-tenor spreads, and descriptive Copper–Kwacha correlation and sensitivity.",
       },
       {
-        title: "Provider-independent API",
-        body: "OpenBB sits behind the FastAPI layer, so Zambian sources and derived instruments can be combined without coupling the UI to one provider.",
+        title: "Global benchmarks in kwacha",
+        body: "World Bank Brent/WTI and IMF copper monthly benchmarks and Bitstamp BTC/USD, with derived OIL ZM, COPPER ZM and an indicative BTC/ZMW that are labelled as derived, never as official prices.",
       },
       {
-        title: "Planned coverage",
-        body: "LuSE equities and LASI, T-bills and bonds, Bitcoin in USD and ZMW, copper, and Zambia macro indicators.",
+        title: "Exact values with provenance",
+        body: "Prices stay Decimal and NUMERIC end to end, with source, source URL and observation time. Identical re-imports are no-ops; a conflicting value for the same observation is never overwritten.",
       },
       {
-        title: "Keyboard-first commands",
-        body: "A command palette is planned, with commands such as FX USDZMW, BTCZMW, and CHART USDZMW 1Y.",
+        title: "Source observability",
+        body: "An append-only ledger records source checks, import attempts and terminal results for the copper, Bitcoin, oil and fuel importers. It is backend-only: no API or UI reads it yet, and the separate freshness contract is not yet connected to any dataset.",
       },
       {
-        title: "Offline-testable",
-        body: "The adapter is covered by mocked-HTTP tests that need no BoZ access, database, or OpenBB.",
+        title: "Keyboard-driven terminal",
+        body: "Commands such as FX USDZMW, CURVE ZM, FUEL PETROL, COPPER FX and POWER ZM open detail views with charts, provenance, and explicit empty, stale and error states.",
+      },
+    ],
+    capabilities: [
+      {
+        title: "Frontend-integrated (API and terminal UI)",
+        note: "Implemented and shown in the terminal. Several are local/internal use only (next group).",
+        items: [
+          "BoZ USD/ZMW: live quote, stored history and official monthly averages",
+          "BoZ commercial-bank USD/ZMW rates (BANK FX)",
+          "Treasury bills and government bonds, with stored history and charts",
+          "Derived sovereign auction-yield curve and four published-tenor spreads",
+          "ERB fuel prices, history and pump/wholesale build-ups",
+          "ERB annual electricity generation by station (POWER ZM)",
+          "Ministry of Agriculture maize and soya national averages",
+          "World Bank Brent/WTI and the derived OIL ZM",
+          "IMF copper, the derived COPPER ZM and the Copper–Kwacha views",
+          "Bitstamp BTC/USD and the indicative derived BTC/ZMW",
+        ],
+      },
+      {
+        title: "Local/internal use only",
+        note: "Implemented, but rights are under review. Not for public display or redistribution.",
+        items: [
+          "Bitstamp BTC/USD and derived BTC/ZMW",
+          "IMF copper, COPPER ZM and the Copper–Kwacha analytics",
+          "BoZ commercial-bank rates and official monthly averages",
+          "ERB electricity generation data",
+        ],
+      },
+      {
+        title: "Backend foundations, no API or UI yet",
+        items: [
+          "Freshness contract: a pure evaluator, not connected to any dataset; the existing per-dataset staleness flags remain authoritative",
+          "Observability ledger: evidence recorded by four importers (copper, Bitcoin, oil, fuel); no API or UI reads it",
+          "Zambia CPI source foundation: manifest and parsers only; ten source conflicts unresolved and nothing imported",
+        ],
+      },
+      {
+        title: "Implemented, not yet imported",
+        note: "The code is complete; filling the normal database is a pending manual step.",
+        items: [
+          "BoZ monthly USD/ZMW averages for 2010–2013: the importer, the monthly API and the terminal view support them, but migration 013 and the 48 historical months have not been applied to the normal database (local/internal use)",
+        ],
+      },
+      {
+        title: "Planned or blocked",
+        note: "Not implemented.",
+        items: [
+          "LuSE equities and LASI, blocked pending suitable data access",
+          "Gold (source research done, licence unconfirmed) and broader macro indicators",
+          "Observability for the remaining importers, and a dataset-health API and UI",
+          "Scheduled ingestion, alerts, watchlist persistence and authentication",
+        ],
       },
     ],
     install: [
@@ -478,6 +536,7 @@ make down    # stop containers`,
           "Clone the repository and copy .env.example to .env.",
           "Build and start the stack.",
           "Open the web app on :5173 and the API docs on :8000/docs.",
+          "Historical datasets start empty. Fill them with the manual import jobs described in the README.",
         ],
         code: `git clone https://github.com/ElijahMwambazi/zm-terminal.git
 cd zm-terminal
@@ -487,19 +546,56 @@ docker compose up --build`,
     ],
     faq: [
       {
-        question: "Why are there no prices in the UI yet?",
+        question: "Is this production software?",
         answer:
-          "The project will not display fabricated market data. The frontend will show prices once real adapters feed it.",
+          "No. It is a personal terminal that runs locally. Imports are run by hand, migrations are applied manually to existing databases, and there is no authentication, scheduling or alerting.",
+      },
+      {
+        question: "Can the data be redistributed?",
+        answer:
+          "No. Redistribution and commercial-use terms for the Bank of Zambia data have not been reviewed. Bitcoin, copper, commercial-bank FX, monthly-average and energy data are marked local/internal only until the providers' written clarifications arrive.",
+      },
+      {
+        question: "What does DERIVED mean in the terminal?",
+        answer:
+          "OIL ZM and COPPER ZM are computed on request from stored data only: a World Bank or IMF monthly average multiplied by the mean of stored daily BoZ USD/ZMW mid averages over the days observed in that month. Live BTC/ZMW multiplies the current Bitstamp ticker by the latest stored BoZ mid, so it needs Bitstamp to be reachable; historical BTC/ZMW multiplies stored daily Bitstamp closes by that day's stored BoZ mids. None of them is an official series, a pump price or an executable quote, and nothing derived is stored.",
+      },
+      {
+        question: "What happens when a source changes or fails?",
+        answer:
+          "Adapters fail closed. Malformed, conflicting or unexpected data returns a safe error instead of an older or guessed value. For the four importers that write to the observability ledger, the failure is also recorded internally as a source check or import result with a bounded error code; there is no API or UI for that evidence yet.",
       },
     ],
     overview: [
       {
         title: "What it is",
-        body: "A Zambia-first research terminal: ZMW foreign exchange, Lusaka Securities Exchange instruments, Treasury securities, Bitcoin, copper, and macro indicators in one keyboard-driven place.",
+        body: "A Zambia-first research terminal: kwacha exchange rates, government securities, fuel, agriculture, energy, and global oil, copper and Bitcoin context in one keyboard-driven place. It deliberately never displays fabricated prices.",
+      },
+      {
+        title: "Architecture",
+        body: "A React and Vite terminal talks only to a FastAPI application API, backed by PostgreSQL, with OpenBB behind the API for global data. Zambian sources are first-class adapters rather than OpenBB plugins. Live endpoints make one upstream request per user action, with no polling; history comes from manual, idempotent import jobs and is served from PostgreSQL only.",
+      },
+      {
+        title: "Data discipline",
+        body: "Each adapter validates the whole payload before selecting anything, rejects malformed or conflicting rows, and stores exact values with source and observation time. Raw payloads are not stored. The API connects as a least-privilege application role, and the observability tables are insert-only.",
+      },
+      {
+        title: "Testing",
+        body: "Offline tests use sanitised fixtures and mocked HTTP. PostgreSQL integration tests run only against a guarded disposable database, and migration security is tested with a real login as the application role. CI runs the API suite against PostgreSQL, and the web build and tests, on every pull request.",
       },
       {
         title: "Current direction",
-        body: "Wire the USD/ZMW endpoint into the frontend, then add LuSE, crypto, and commodity adapters behind the same API.",
+        body: "Extend observability to the remaining importers, map the existing staleness flags onto the shared freshness contract, and expose dataset health separately from the system health check. Public use waits on written rights clarifications, and LuSE remains blocked pending suitable access.",
+      },
+    ],
+    links: [
+      {
+        label: "Current state",
+        href: "https://github.com/ElijahMwambazi/zm-terminal/blob/main/docs/CURRENT_STATE.md",
+      },
+      {
+        label: "Observability design",
+        href: "https://github.com/ElijahMwambazi/zm-terminal/blob/main/docs/design/market-data-observability.md",
       },
     ],
   },
@@ -622,6 +718,95 @@ npm run dev`,
       {
         title: "Why it exists",
         body: "To make a fast-moving tool stack reproducible and honest, with its limits written down next to its capabilities.",
+      },
+    ],
+  },
+  {
+    slug: "agentic-dev-skills",
+    title: "Agentic Dev Skills",
+    summary:
+      "A private pack of reusable Agent Skills for a human-supervised engineering workflow across Claude Code and Codex.",
+    description:
+      "Agentic Dev Skills packages repeatable engineering procedures as Agent Skills that Claude Code and Codex can load: planning before code, an independent review of the actual change, and explanations for the human reviewer. It is a private project, not publicly available or open source.",
+    stack: ["Python", "Markdown", "Agent Skills", "Claude Code", "Codex", "GitHub Actions"],
+    status: "In progress",
+    type: "Developer tooling",
+    focus: "AI-assisted development, independent review, human oversight",
+    year: "2026",
+    notice:
+      "Private repository: not publicly available or open source, so there is no link or download. Pull requests #9 and #10 are open and are neither merged nor released. No evaluations of model behaviour have been recorded.",
+    features: [
+      {
+        title: "Planning before code",
+        body: "feature-planner produces a scoped plan with risks, acceptance criteria and tests before any change is made.",
+      },
+      {
+        title: "Independent review",
+        body: "independent-code-review is a read-only review of the actual change against its requirements, by a different agent from the one that wrote it.",
+      },
+      {
+        title: "Code comprehension",
+        body: "code-comprehension explains how a change actually behaves, so the human reviewer can judge it on evidence.",
+      },
+      {
+        title: "Works in both tools",
+        body: "An installer places the skills into Claude Code or Codex, for a single project or for all of a user's projects.",
+      },
+      {
+        title: "Validated in CI",
+        body: "Automated checks validate each skill's metadata and the installation targets on every push.",
+      },
+      {
+        title: "The human decides",
+        body: "Skills are instructions, not permissions: no merge, deployment or external change happens without explicit human approval.",
+      },
+    ],
+    capabilities: [
+      {
+        title: "Released in v0.1.0",
+        items: [
+          "Three skills: feature-planner, independent-code-review and code-comprehension",
+          "Installer for Claude Code and Codex",
+          "Metadata validation and installer tests in CI",
+        ],
+      },
+      {
+        title: "Open pull requests",
+        note: "Not merged and not released.",
+        items: [
+          "#9: additional review and quality skills",
+          "#10: a skill for starting local development environments",
+        ],
+      },
+      {
+        title: "Not yet done",
+        items: [
+          "Evaluation of skill activation and behaviour",
+          "Recorded end-to-end runs in Claude Code or Codex",
+          "Packaging for easier distribution",
+        ],
+      },
+    ],
+    overview: [
+      {
+        title: "What it is",
+        body: "A versioned home for repeatable engineering procedures, kept separate from project facts, which stay in each repository's own agent instructions.",
+      },
+      {
+        title: "How the work is divided",
+        body: "Claude Code implements. Codex independently reviews the change and its evidence. ChatGPT helps the human understand the implementation and weigh the findings. The human makes architecture, merge and release decisions.",
+      },
+      {
+        title: "Architecture",
+        body: "Each skill is a folder containing a SKILL.md file that follows the open Agent Skills specification. A small Python installer copies skills into each tool's skills directory, and GitHub Actions validates them.",
+      },
+      {
+        title: "Relationship to AI Dev Stack",
+        body: "AI Dev Stack documents one Fedora workstation and what was verified on it. Agentic Dev Skills is the portable procedure layer, meant to be installed into individual repositories.",
+      },
+      {
+        title: "Current direction",
+        body: "Merge the open pull requests only after independent review and observed manual runs, then add evaluations so skill activation is checked rather than assumed.",
       },
     ],
   },

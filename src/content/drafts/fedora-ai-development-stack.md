@@ -8,7 +8,7 @@ featured: false
 draft: true
 ---
 
-> **Draft status.** Written from the `ai-dev-stack` repository (17 commits, 2026-09-19 to 2026-10-10; claims checked against the repository on 2026-11-01). Tool versions and model names are **a snapshot dated 2026-10-10**; two of them had already changed on the machine by 2026-11-01 (see "Snapshot decay"). The repository is private, so this article summarises its evidence instead of linking it. Delete this note and the checklist before publishing.
+> **Draft status.** Written from the `ai-dev-stack` repository (17 commits, 2026-09-19 to 2026-10-10; claims checked against the repository on 2026-11-01; `main` rechecked unchanged on 2026-12-12). Tool versions and model names are **a snapshot dated 2026-10-10**; two of them had already changed on the machine by 2026-11-01 (see "Snapshot decay"). The repository is private, so this article summarises its evidence instead of linking it. Delete this note and the checklist before publishing.
 
 ## The problem
 
@@ -121,7 +121,7 @@ I also learned the importance of distinguishing a tool that is installed or conf
 ## Review checklist (delete before publishing)
 
 - [ ] Re-check every version and model name against the live setup.
-- [ ] The `ai-dev-stack` repository is **private** (checked 2026-11-01); there is no `chore/prepare-public` branch and no commit after 2026-10-10. Either do not link it, or publish it first. Before making it public, remove absolute home-directory paths from its docs and reports (found in 16 of its 95 tracked files).
+- [ ] The `ai-dev-stack` repository is **private** (rechecked 2026-12-12). `main` has no commit after 2026-10-10. An unmerged branch preparing the repository for publication now exists; it has not been reviewed here. Either do not link the repository, or review that branch and publish the repository first. Until then, `main` still contains machine-specific paths that must be removed before it is made public.
 - [ ] Do not link or name the private repository's URL in the article. The Work page entry no longer links to it.
 - [ ] Confirm you are comfortable naming the tools, the Langfuse region, and the version snapshot. Subscription plan names and the Langfuse project name are deliberately omitted.
 - [ ] Describe the Telegram interface only as planned work unless it is built and verified.

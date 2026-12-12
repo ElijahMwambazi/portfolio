@@ -277,6 +277,38 @@ export function ProjectPage() {
             </div>
           ) : null}
 
+          {/* Implementation status */}
+          {project.capabilities && project.capabilities.length > 0 ? (
+            <div className="mt-12 sm:mt-14">
+              <h2 className="mb-5 text-lg font-medium text-neutral-100 sm:text-xl">
+                Implementation status
+              </h2>
+              <div className="grid gap-4 md:grid-cols-2">
+                {project.capabilities.map((group) => (
+                  <section
+                    key={group.title}
+                    aria-label={group.title}
+                    className="rounded-2xl border border-white/10 bg-white/4 p-4 sm:p-5"
+                  >
+                    <h3 className="text-base font-semibold text-neutral-100">
+                      {group.title}
+                    </h3>
+                    {group.note ? (
+                      <p className="mt-1 text-sm leading-6 text-neutral-500">
+                        {group.note}
+                      </p>
+                    ) : null}
+                    <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6 text-neutral-400 marker:text-neutral-600">
+                      {group.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           {/* Install */}
           {project.install && project.install.length > 0 ? (
             <div className="mt-12 rounded-3xl border border-white/10 bg-white/3 p-4 sm:mt-14 sm:p-5 lg:p-6">
