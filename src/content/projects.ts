@@ -370,31 +370,31 @@ yarn dev`,
     focus: "Media pipelines, transcription, creative tooling",
     year: "2026",
     notice:
-      "Early milestones only. Transcription currently uses a deterministic fake transcriber; Whisper integration and video rendering are still to come.",
+      "Early milestones only. Transcription uses a deterministic fake transcriber; Whisper inference, subtitle generation and video rendering are still to come. The source is publicly readable but proprietary: it is not open source and is not licensed for redistribution or reuse.",
     features: [
       {
         title: "Durable projects and media",
-        body: "Audio and background images are streamed, hashed, probed with ffprobe, and stored safely.",
+        body: "Audio and background images upload with visible progress, then are streamed, hashed, probed with ffprobe, and stored safely.",
       },
       {
         title: "Background job worker",
         body: "A separate Tokio worker claims PostgreSQL jobs with leases, heartbeats, and progress events.",
       },
       {
-        title: "Word-timed transcripts",
-        body: "Transcription results display with per-word timing, ready for editing.",
+        title: "Model-free transcription path",
+        body: "The worker normalises audio to 16 kHz mono WAV with FFmpeg, runs a versioned fake transcriber, and stores an immutable word-timed revision.",
       },
       {
-        title: "Live upload progress",
-        body: "Drag-and-drop uploads with visible progress in the React workspace.",
+        title: "Waveform timeline editor",
+        body: "A synchronized waveform and transport, accessible word editing, ±50 ms timing nudges, draggable cue bounds, and split and merge.",
+      },
+      {
+        title: "Safe saves",
+        body: "Each save is a new immutable revision guarded by optimistic concurrency; a stale save keeps the working copy and offers a JSON export.",
       },
       {
         title: "Typed API contract",
         body: "An OpenAPI contract generates the frontend client types.",
-      },
-      {
-        title: "Run with one command",
-        body: "Docker Compose brings up the API, worker, database, and web app together.",
       },
     ],
     install: [
@@ -404,7 +404,7 @@ yarn dev`,
         steps: [
           "Build and start everything.",
           "Open http://localhost:3000 and create a project.",
-          "Drop in an audio file and a background image, then choose Transcribe audio.",
+          "Drop in an audio file and a background image, choose Transcribe audio, then review and edit the timed words.",
         ],
         code: `docker compose up --build -d
 make smoke   # optional readiness check
@@ -418,7 +418,7 @@ make down    # stop containers`,
       },
       {
         title: "Current direction",
-        body: "Milestones 0 and 1 are executable: projects, validated uploads, and the job pipeline. Real Whisper transcription, a timestamp editor, and FFmpeg rendering follow.",
+        body: "Milestones 0 to 2 are complete: projects, validated uploads, the durable job pipeline, and a model-free transcription and review path. The Milestone 3 timeline editor is in place. Next are a deterministic ASS subtitle compiler and an FFmpeg render pipeline; real Whisper inference has not been added yet.",
       },
     ],
     links: [
@@ -707,6 +707,95 @@ npm run dev`,
       {
         title: "Why it exists",
         body: "To make a fast-moving tool stack reproducible and honest, with its limits written down next to its capabilities.",
+      },
+    ],
+  },
+  {
+    slug: "agentic-dev-skills",
+    title: "Agentic Dev Skills",
+    summary:
+      "A private pack of reusable Agent Skills for a human-supervised engineering workflow across Claude Code and Codex.",
+    description:
+      "Agentic Dev Skills packages repeatable engineering procedures as Agent Skills that Claude Code and Codex can load: planning before code, an independent review of the actual change, and explanations for the human reviewer. It is a private project, not publicly available or open source.",
+    stack: ["Python", "Markdown", "Agent Skills", "Claude Code", "Codex", "GitHub Actions"],
+    status: "In progress",
+    type: "Developer tooling",
+    focus: "AI-assisted development, independent review, human oversight",
+    year: "2026",
+    notice:
+      "Private repository: not publicly available or open source, so there is no link or download. Pull requests #9 and #10 are open and are neither merged nor released. No evaluations of model behaviour have been recorded.",
+    features: [
+      {
+        title: "Planning before code",
+        body: "feature-planner produces a scoped plan with risks, acceptance criteria and tests before any change is made.",
+      },
+      {
+        title: "Independent review",
+        body: "independent-code-review is a read-only review of the actual change against its requirements, by a different agent from the one that wrote it.",
+      },
+      {
+        title: "Code comprehension",
+        body: "code-comprehension explains how a change actually behaves, so the human reviewer can judge it on evidence.",
+      },
+      {
+        title: "Works in both tools",
+        body: "An installer places the skills into Claude Code or Codex, for a single project or for all of a user's projects.",
+      },
+      {
+        title: "Validated in CI",
+        body: "Automated checks validate each skill's metadata and the installation targets on every push.",
+      },
+      {
+        title: "The human decides",
+        body: "Skills are instructions, not permissions: no merge, deployment or external change happens without explicit human approval.",
+      },
+    ],
+    capabilities: [
+      {
+        title: "Released in v0.1.0",
+        items: [
+          "Three skills: feature-planner, independent-code-review and code-comprehension",
+          "Installer for Claude Code and Codex",
+          "Metadata validation and installer tests in CI",
+        ],
+      },
+      {
+        title: "Open pull requests",
+        note: "Not merged and not released.",
+        items: [
+          "#9: additional review and quality skills",
+          "#10: a skill for starting local development environments",
+        ],
+      },
+      {
+        title: "Not yet done",
+        items: [
+          "Evaluation of skill activation and behaviour",
+          "Recorded end-to-end runs in Claude Code or Codex",
+          "Packaging for easier distribution",
+        ],
+      },
+    ],
+    overview: [
+      {
+        title: "What it is",
+        body: "A versioned home for repeatable engineering procedures, kept separate from project facts, which stay in each repository's own agent instructions.",
+      },
+      {
+        title: "How the work is divided",
+        body: "Claude Code implements. Codex independently reviews the change and its evidence. ChatGPT helps the human understand the implementation and weigh the findings. The human makes architecture, merge and release decisions.",
+      },
+      {
+        title: "Architecture",
+        body: "Each skill is a folder containing a SKILL.md file that follows the open Agent Skills specification. A small Python installer copies skills into each tool's skills directory, and GitHub Actions validates them.",
+      },
+      {
+        title: "Relationship to AI Dev Stack",
+        body: "AI Dev Stack documents one Fedora workstation and what was verified on it. Agentic Dev Skills is the portable procedure layer, meant to be installed into individual repositories.",
+      },
+      {
+        title: "Current direction",
+        body: "Merge the open pull requests only after independent review and observed manual runs, then add evaluations so skill activation is checked rather than assumed.",
       },
     ],
   },
