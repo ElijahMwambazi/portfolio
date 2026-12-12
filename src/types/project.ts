@@ -33,6 +33,18 @@ export type InstallStep = {
   code?: string;
 };
 
+/**
+ * A group of capabilities that share one implementation status, e.g.
+ * "In the terminal UI", "Backend foundations, no UI yet" or "Planned".
+ * Keeps shipped, partial and planned work visibly separate.
+ */
+export type ProjectCapabilityGroup = {
+  title: string;
+  /** Optional one-line qualifier shown under the title. */
+  note?: string;
+  items: string[];
+};
+
 export type ProjectFaq = {
   question: string;
   answer: string;
@@ -65,6 +77,8 @@ export type Project = {
   // Product-page fields (all optional)
   release?: ProjectRelease;
   features?: ProjectFeature[];
+  /** Implementation status, grouped. Rendered after Features. */
+  capabilities?: ProjectCapabilityGroup[];
   screenshots?: ProjectScreenshot[];
   install?: InstallStep[];
   requirements?: string[];

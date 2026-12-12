@@ -432,42 +432,89 @@ make down    # stop containers`,
     slug: "zm-terminal",
     title: "ZM Terminal",
     summary:
-      "Zambia-first market intelligence terminal for FX, equities, and macro data.",
+      "A Zambia-first market intelligence platform combining official financial data, historical analytics, commodity benchmarks and source-level data observability through FastAPI, PostgreSQL, React and OpenBB.",
     description:
-      "ZM Terminal is a personal financial terminal for Zambia-specific research alongside global market context, combining a React frontend, a FastAPI application API, PostgreSQL, and the OpenBB platform.",
-    stack: ["React", "TypeScript", "FastAPI", "PostgreSQL", "OpenBB", "Docker"],
+      "ZM Terminal is a personal, locally run research terminal for Zambian markets. It ingests official sources such as the Bank of Zambia, the Energy Regulation Board and the Ministry of Agriculture with exact decimals, provenance and conflict detection, sets them beside global oil, copper and Bitcoin benchmarks, and serves everything through a FastAPI API and a keyboard-driven React terminal.",
+    stack: ["Python", "FastAPI", "PostgreSQL", "React", "TypeScript", "OpenBB", "Docker"],
     githubUrl: "https://github.com/ElijahMwambazi/zm-terminal",
-    status: "Prototype",
+    status: "In progress",
     type: "Market data terminal",
-    focus: "Zambian markets, FX, data engineering",
+    focus: "Zambian markets, data engineering, provenance and observability",
     year: "2026",
     relatedNotes: ["bank-of-zambia-fx-adapter"],
     notice:
-      "v0.1 scaffold. Only the Bank of Zambia USD/ZMW backend adapter exists; frontend FX views and the LuSE, crypto, and commodity adapters are still pending. It deliberately shows no fabricated prices.",
+      "Personal, locally run project; not production-ready. Most datasets are filled by manual import jobs, and there is no scheduled ingestion, authentication or alerting. No dataset is cleared for public redistribution: Bitcoin, copper, commercial-bank FX, monthly-average and energy data are explicitly local/internal use while rights reviews are pending.",
     features: [
       {
-        title: "Official USD/ZMW rates",
-        body: "A backend adapter reads Bank of Zambia observations and preserves buy, mid, and sell as exact decimal strings with UTC timestamps.",
+        title: "Official Zambian sources",
+        body: "Bank of Zambia USD/ZMW and commercial-bank rates, Treasury bill and bond auctions, ERB fuel prices and build-ups, ERB electricity generation, and Ministry of Agriculture maize and soya prices, each behind its own strict adapter.",
       },
       {
-        title: "Honest data handling",
-        body: "Stale quotes are flagged, and conflicting or malformed upstream rows fail explicitly instead of silently picking older data.",
+        title: "Historical analytics",
+        body: "Stored USD/ZMW history and official monthly averages, fixed-income history, a derived sovereign auction-yield curve with published-tenor spreads, and descriptive Copper–Kwacha correlation and sensitivity.",
       },
       {
-        title: "Provider-independent API",
-        body: "OpenBB sits behind the FastAPI layer, so Zambian sources and derived instruments can be combined without coupling the UI to one provider.",
+        title: "Global benchmarks in kwacha",
+        body: "World Bank Brent/WTI and IMF copper monthly benchmarks and Bitstamp BTC/USD, with derived OIL ZM, COPPER ZM and an indicative BTC/ZMW that are labelled as derived, never as official prices.",
       },
       {
-        title: "Planned coverage",
-        body: "LuSE equities and LASI, T-bills and bonds, Bitcoin in USD and ZMW, copper, and Zambia macro indicators.",
+        title: "Exact values with provenance",
+        body: "Prices stay Decimal and NUMERIC end to end, with source, source URL and observation time. Identical re-imports are no-ops; a conflicting value for the same observation is never overwritten.",
       },
       {
-        title: "Keyboard-first commands",
-        body: "A command palette is planned, with commands such as FX USDZMW, BTCZMW, and CHART USDZMW 1Y.",
+        title: "Source observability",
+        body: "An append-only ledger records source checks, import attempts and terminal results for the copper, Bitcoin, oil and fuel importers. It is backend-only: no API or UI reads it yet, and the separate freshness contract is not yet connected to any dataset.",
       },
       {
-        title: "Offline-testable",
-        body: "The adapter is covered by mocked-HTTP tests that need no BoZ access, database, or OpenBB.",
+        title: "Keyboard-driven terminal",
+        body: "Commands such as FX USDZMW, CURVE ZM, FUEL PETROL, COPPER FX and POWER ZM open detail views with charts, provenance, and explicit empty, stale and error states.",
+      },
+    ],
+    capabilities: [
+      {
+        title: "Frontend-integrated (API and terminal UI)",
+        note: "Implemented and shown in the terminal. Several are local/internal use only (next group).",
+        items: [
+          "BoZ USD/ZMW: live quote, stored history and official monthly averages",
+          "BoZ commercial-bank USD/ZMW rates (BANK FX)",
+          "Treasury bills and government bonds, with stored history and charts",
+          "Derived sovereign auction-yield curve and four published-tenor spreads",
+          "ERB fuel prices, history and pump/wholesale build-ups",
+          "ERB annual electricity generation by station (POWER ZM)",
+          "Ministry of Agriculture maize and soya national averages",
+          "World Bank Brent/WTI and the derived OIL ZM",
+          "IMF copper, the derived COPPER ZM and the Copper–Kwacha views",
+          "Bitstamp BTC/USD and the indicative derived BTC/ZMW",
+        ],
+      },
+      {
+        title: "Local/internal use only",
+        note: "Implemented, but rights are under review. Not for public display or redistribution.",
+        items: [
+          "Bitstamp BTC/USD and derived BTC/ZMW",
+          "IMF copper, COPPER ZM and the Copper–Kwacha analytics",
+          "BoZ commercial-bank rates and official monthly averages",
+          "ERB electricity generation data",
+        ],
+      },
+      {
+        title: "Backend foundations, no API or UI yet",
+        items: [
+          "Freshness contract: a pure evaluator, not connected to any dataset; the existing per-dataset staleness flags remain authoritative",
+          "Observability ledger: evidence recorded by four importers (copper, Bitcoin, oil, fuel); no API or UI reads it",
+          "Zambia CPI source foundation: manifest and parsers only; ten source conflicts unresolved and nothing imported",
+          "2010–2013 monthly FX rows: implemented and tested, not yet imported",
+        ],
+      },
+      {
+        title: "Planned or blocked",
+        note: "Not implemented.",
+        items: [
+          "LuSE equities and LASI, blocked pending suitable data access",
+          "Gold (source research done, licence unconfirmed) and broader macro indicators",
+          "Observability for the remaining importers, and a dataset-health API and UI",
+          "Scheduled ingestion, alerts, watchlist persistence and authentication",
+        ],
       },
     ],
     install: [
@@ -478,6 +525,7 @@ make down    # stop containers`,
           "Clone the repository and copy .env.example to .env.",
           "Build and start the stack.",
           "Open the web app on :5173 and the API docs on :8000/docs.",
+          "Historical datasets start empty. Fill them with the manual import jobs described in the README.",
         ],
         code: `git clone https://github.com/ElijahMwambazi/zm-terminal.git
 cd zm-terminal
@@ -487,19 +535,56 @@ docker compose up --build`,
     ],
     faq: [
       {
-        question: "Why are there no prices in the UI yet?",
+        question: "Is this production software?",
         answer:
-          "The project will not display fabricated market data. The frontend will show prices once real adapters feed it.",
+          "No. It is a personal terminal that runs locally. Imports are run by hand, migrations are applied manually to existing databases, and there is no authentication, scheduling or alerting.",
+      },
+      {
+        question: "Can the data be redistributed?",
+        answer:
+          "No. Redistribution and commercial-use terms for the Bank of Zambia data have not been reviewed. Bitcoin, copper, commercial-bank FX, monthly-average and energy data are marked local/internal only until the providers' written clarifications arrive.",
+      },
+      {
+        question: "What does DERIVED mean in the terminal?",
+        answer:
+          "OIL ZM, COPPER ZM and BTC/ZMW are computed on request from stored inputs, such as a World Bank or IMF monthly average multiplied by stored BoZ USD/ZMW mid rates. They are not official series, pump prices or executable quotes, and nothing derived is stored.",
+      },
+      {
+        question: "What happens when a source changes or fails?",
+        answer:
+          "Adapters fail closed. Malformed, conflicting or unexpected data returns a safe error instead of an older or guessed value. For the four importers that write to the observability ledger, the failure is also recorded internally as a source check or import result with a bounded error code; there is no API or UI for that evidence yet.",
       },
     ],
     overview: [
       {
         title: "What it is",
-        body: "A Zambia-first research terminal: ZMW foreign exchange, Lusaka Securities Exchange instruments, Treasury securities, Bitcoin, copper, and macro indicators in one keyboard-driven place.",
+        body: "A Zambia-first research terminal: kwacha exchange rates, government securities, fuel, agriculture, energy, and global oil, copper and Bitcoin context in one keyboard-driven place. It deliberately never displays fabricated prices.",
+      },
+      {
+        title: "Architecture",
+        body: "A React and Vite terminal talks only to a FastAPI application API, backed by PostgreSQL, with OpenBB behind the API for global data. Zambian sources are first-class adapters rather than OpenBB plugins. Live endpoints make one upstream request per user action, with no polling; history comes from manual, idempotent import jobs and is served from PostgreSQL only.",
+      },
+      {
+        title: "Data discipline",
+        body: "Each adapter validates the whole payload before selecting anything, rejects malformed or conflicting rows, and stores exact values with source and observation time. Raw payloads are not stored. The API connects as a least-privilege application role, and the observability tables are insert-only.",
+      },
+      {
+        title: "Testing",
+        body: "Offline tests use sanitised fixtures and mocked HTTP. PostgreSQL integration tests run only against a guarded disposable database, and migration security is tested with a real login as the application role. CI runs the API suite against PostgreSQL, and the web build and tests, on every pull request.",
       },
       {
         title: "Current direction",
-        body: "Wire the USD/ZMW endpoint into the frontend, then add LuSE, crypto, and commodity adapters behind the same API.",
+        body: "Extend observability to the remaining importers, map the existing staleness flags onto the shared freshness contract, and expose dataset health separately from the system health check. Public use waits on written rights clarifications, and LuSE remains blocked pending suitable access.",
+      },
+    ],
+    links: [
+      {
+        label: "Current state",
+        href: "https://github.com/ElijahMwambazi/zm-terminal/blob/main/docs/CURRENT_STATE.md",
+      },
+      {
+        label: "Observability design",
+        href: "https://github.com/ElijahMwambazi/zm-terminal/blob/main/docs/design/market-data-observability.md",
       },
     ],
   },
