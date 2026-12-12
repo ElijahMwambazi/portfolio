@@ -441,7 +441,12 @@ make down    # stop containers`,
     type: "Market data terminal",
     focus: "Zambian markets, data engineering, provenance and observability",
     year: "2026",
-    relatedNotes: ["bank-of-zambia-fx-adapter"],
+    relatedNotes: [
+      "zambia-market-data-pipelines",
+      "financial-data-observability",
+      "testing-postgresql-migrations",
+      "bank-of-zambia-fx-adapter",
+    ],
     notice:
       "Personal, locally run project; not production-ready. Most datasets are filled by manual import jobs, and there is no scheduled ingestion, authentication or alerting. No dataset is cleared for public redistribution: Bitcoin, copper, commercial-bank FX, monthly-average and energy data are explicitly local/internal use while rights reviews are pending.",
     features: [

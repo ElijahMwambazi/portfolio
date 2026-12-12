@@ -11,6 +11,9 @@ const EXPECTED_DRAFTS = [
   "bank-of-zambia-fx-adapter",
   "bitcoin-mobile-money-bridge",
   "fedora-ai-development-stack",
+  "financial-data-observability",
+  "testing-postgresql-migrations",
+  "zambia-market-data-pipelines",
 ];
 
 describe("real content", () => {
